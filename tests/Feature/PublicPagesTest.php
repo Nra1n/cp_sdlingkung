@@ -22,6 +22,16 @@ class PublicPagesTest extends TestCase
             ->assertSee('SD Negeri Lingkung berkomitmen menyelenggarakan pendidikan dasar yang berkualitas,');
     }
 
+    public function test_asset_urls_use_forwarded_https_host(): void
+    {
+        $this->get('/', [
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Host' => 'school.trycloudflare.com',
+        ])
+            ->assertOk()
+            ->assertSee('https://school.trycloudflare.com/css/app.css?v=22', false);
+    }
+
     public function test_home_page_uses_tagline_from_site_settings(): void
     {
         SiteSetting::create([

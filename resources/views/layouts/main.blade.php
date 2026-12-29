@@ -19,7 +19,7 @@
     <link href="{{ asset('vendor/fonts/plus-jakarta-sans/plus-jakarta-sans.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/app.css') }}?v=19" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=22" rel="stylesheet">
     @stack('styles')
 </head>
 <body class="public-body {{ request()->routeIs('home') ? 'home-page' : '' }}">
@@ -41,7 +41,7 @@
     @endif
 
     <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('js/app.js') }}?v=2"></script>
+    <script src="{{ asset('js/app.js') }}?v=4"></script>
     @stack('scripts')
 </body>
 </html>

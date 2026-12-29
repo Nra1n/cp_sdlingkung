@@ -15,6 +15,7 @@ class GalleryController extends Controller
             ->photos()
             ->category($category)
             ->latest()
+            ->with('images')
             ->paginate(12, ['*'], 'halaman_foto')
             ->withQueryString();
 

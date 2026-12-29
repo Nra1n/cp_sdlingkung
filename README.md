@@ -253,17 +253,32 @@ Catatan: server tanpa ekstensi **GD** tetap bisa menjalankan test karena unggaha
    APP_ENV=production
    APP_DEBUG=false
    APP_URL=https://domain-sekolah.sch.id
+   # For a Cloudflare Tunnel, use its current HTTPS URL here.
+   ASSET_URL=
+   SESSION_SECURE_COOKIE=true
    ```
+   Biarkan `ASSET_URL` kosong agar URL aset mengikuti host request. Jika memakai CDN atau
+   host aset terpisah, isi dengan URL dasarnya. `APP_URL` tetap harus memakai HTTPS host
+   aktif untuk URL yang dibuat di luar request, misalnya dari Artisan.
 3. Jalankan:
    ```bash
    composer install --no-dev --optimize-autoloader
    php artisan migrate --force
+   php artisan config:clear
+   php artisan cache:clear
+   php artisan storage:link
+   npm run build
    php artisan config:cache
    php artisan route:cache
    php artisan view:cache
    ```
 4. Pastikan `storage/` dan `bootstrap/cache/` dapat ditulis, serta `public/uploads/` memiliki izin tulis.
 5. Ganti password admin demo.
+
+Untuk tes lokal melalui Cloudflare Tunnel, jalankan aplikasi pada `127.0.0.1:8000`,
+kemudian jalankan `cloudflared tunnel --url http://127.0.0.1:8000`. Gunakan HTTPS URL
+yang diberikan tunnel sebagai `APP_URL`, set `SESSION_SECURE_COOKIE=true`, lalu bersihkan
+cache konfigurasi. Jalankan ulang langkah ini bila URL trycloudflare berubah.
 
 ---
 

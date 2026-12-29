@@ -36,6 +36,11 @@
                                 @endif
                                 <div class="p-2 flex-grow-1">
                                     <div class="fw-semibold small" style="line-height: 1.4;">{{ $gallery->title }}</div>
+                                    @if($gallery->image && $gallery->images->count() > 1)
+                                        <div class="small text-muted mt-1">
+                                            <i class="bi bi-collection me-1"></i>{{ $gallery->images->count() }} foto
+                                        </div>
+                                    @endif
                                     <div class="d-flex justify-content-between align-items-center mt-2">
                                         <span class="badge-soft info" style="font-size: .62rem;">{{ $gallery->category }}</span>
                                         <span class="badge-soft {{ $gallery->is_published ? 'success' : 'secondary' }}" style="font-size: .62rem;">

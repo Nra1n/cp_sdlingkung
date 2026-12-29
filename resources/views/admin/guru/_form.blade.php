@@ -69,13 +69,13 @@
                 <div class="card-body text-center">
                     <img id="teacherPhotoPreview"
                          src="{{ $teacher->photo_url ?: asset('images/avatar.svg') }}"
-                         alt="Pratinjau foto" class="mb-3"
-                         style="width: 140px; height: 140px; object-fit: cover; border-radius: 50%; border: 4px solid var(--brand-50);">
+                         alt="Pratinjau foto" class="mb-3 mx-auto d-block"
+                         style="width: 150px; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; border: 3px solid var(--brand-50);">
                     <input type="file" class="form-control @error('photo') is-invalid @enderror"
                            id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
-                           data-preview="#teacherPhotoPreview">
+                           data-crop="3/4" data-preview="#teacherPhotoPreview">
                     @error('photo')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="form-text">JPG, PNG, atau WEBP. Maksimal 2 MB. Rasio 1:1 disarankan.</div>
+                    <div class="form-text">JPG, PNG, atau WEBP. Maksimal 2 MB. Foto otomatis dipangkas ke rasio 3:4.</div>
                 </div>
             </div>
 
@@ -88,3 +88,5 @@
         </div>
     </div>
 </form>
+
+@include('admin.partials.crop-tool')

@@ -186,13 +186,13 @@
                     <div class="card-body text-center">
                         <img id="headmasterPreview"
                              src="{{ $site->foto_kepala_sekolah ? \App\Support\Media::url($site->foto_kepala_sekolah) : asset('images/avatar.svg') }}"
-                             alt="Foto kepala sekolah" class="mb-3"
-                             style="width: 130px; height: 130px; object-fit: cover; border-radius: 50%; border: 4px solid var(--brand-50);">
+                             alt="Foto kepala sekolah" class="mb-3 mx-auto d-block"
+                             style="width: 150px; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; border: 3px solid var(--brand-50);">
                         <input type="file" class="form-control @error('foto_kepala_sekolah') is-invalid @enderror"
                                id="foto_kepala_sekolah" name="foto_kepala_sekolah"
-                               accept="image/jpeg,image/png,image/webp" data-preview="#headmasterPreview">
+                               accept="image/jpeg,image/png,image/webp" data-crop="3/4" data-preview="#headmasterPreview">
                         @error('foto_kepala_sekolah')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        <div class="form-text">JPG, PNG, atau WEBP. Maksimal 2 MB.</div>
+                        <div class="form-text">JPG, PNG, atau WEBP. Maksimal 2 MB. Foto otomatis dipangkas ke rasio 3:4.</div>
                     </div>
                 </div>
 
@@ -212,4 +212,6 @@
             </div>
         </div>
     </form>
+
+    @include('admin.partials.crop-tool')
 @endsection

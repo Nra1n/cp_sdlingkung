@@ -1,6 +1,7 @@
 @php
     $isEdit = $gallery->exists;
     $mediaType = old('media_type', $gallery->video_url ? 'video' : 'photo');
+    $existingImages = $isEdit ? $gallery->images : collect();
 @endphp
 
 <form action="{{ $isEdit ? route('admin.galeri.update', $gallery) : route('admin.galeri.store') }}"
@@ -25,19 +26,36 @@
                     </div>
 
                     <div data-media-type-panel="photo">
-                        @if($gallery->image)
-                            <img id="galleryPreview" src="{{ $gallery->image_url }}" alt="Pratinjau foto"
-                                 class="admin-thumb-preview mb-3" style="max-width: 100%;">
-                        @else
-                            <img id="galleryPreview" src="" alt="Pratinjau foto"
-                                 class="admin-thumb-preview mb-3 d-none" style="max-width: 100%;">
+                        @if($existingImages->isNotEmpty())
+                            <label class="form-label d-block">Foto Kegiatan Ini ({{ $existingImages->count() }})</label>
+                            <div class="row g-2 mb-2">
+                                @foreach($existingImages as $photo)
+                                    <div class="col-6 col-md-4">
+                                        <div class="gallery-admin-photo">
+                                            <img src="{{ $photo->image_url }}" alt="{{ $gallery->title }}">
+                                            <label class="gallery-admin-remove">
+                                                <input type="checkbox" name="remove_images[]" value="{{ $photo->id }}">
+                                                <i class="bi bi-trash3"></i> Hapus
+                                            </label>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <div class="form-text mb-3">Foto yang ditandai &quot;Hapus&quot; akan dihapus saat perubahan disimpan.</div>
                         @endif
+
                         <label for="image" class="form-label">File Foto <span class="text-danger">*</span></label>
-                        <input type="file" class="form-control @error('image') is-invalid @enderror"
-                               id="image" name="image" accept="image/jpeg,image/png,image/webp"
-                               data-preview="#galleryPreview" data-has-image="{{ $gallery->image ? '1' : '0' }}">
+                        <input type="file" class="form-control @error('image') is-invalid @enderror @error('image.*') is-invalid @enderror"
+                               id="image" name="image[]" multiple accept="image/jpeg,image/png,image/webp"
+                               data-has-image="{{ $existingImages->isNotEmpty() ? '1' : '0' }}">
                         @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        <div class="form-text">JPG, PNG, atau WEBP. Maksimal 3 MB. Rasio 4:3 disarankan.</div>
+                        @error('image.*')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text">
+                            JPG, PNG, atau WEBP. Maksimal 3 MB per foto. Bisa memilih beberapa foto sekaligus
+                            (tahan Ctrl / Cmd lalu klik, atau geser pilih) untuk satu kegiatan.
+                        </div>
+
+                        <div id="galleryNewPreview" class="row g-2 mt-3 d-none"></div>
                     </div>
 
                     <div data-media-type-panel="video">
@@ -107,6 +125,7 @@
             const typeSelect = document.getElementById('media_type');
             const imageInput = document.getElementById('image');
             const videoInput = document.getElementById('video_url');
+            const previewGrid = document.getElementById('galleryNewPreview');
 
             if (!typeSelect || !imageInput || !videoInput) return;
 
@@ -118,6 +137,23 @@
                 imageInput.required = isPhoto && imageInput.dataset.hasImage !== '1';
                 videoInput.required = !isPhoto;
             };
+
+            // Pratinjau foto baru yang dipilih (bisa lebih dari satu).
+            imageInput.addEventListener('change', () => {
+                previewGrid.innerHTML = '';
+                const files = Array.from(imageInput.files || []);
+                files.forEach((file) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-6 col-md-4';
+                    const img = document.createElement('img');
+                    img.className = 'gallery-admin-photo-img';
+                    img.src = URL.createObjectURL(file);
+                    img.alt = file.name;
+                    col.appendChild(img);
+                    previewGrid.appendChild(col);
+                });
+                previewGrid.classList.toggle('d-none', files.length === 0);
+            });
 
             typeSelect.addEventListener('change', updateMediaFields);
             updateMediaFields();

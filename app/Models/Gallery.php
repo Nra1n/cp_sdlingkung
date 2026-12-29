@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Gallery extends Model
 {
@@ -24,6 +25,11 @@ class Gallery extends Model
         return [
             'is_published' => 'boolean',
         ];
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(GalleryImage::class)->orderBy('position')->orderBy('id');
     }
 
     public function scopePublished(Builder $query): Builder
@@ -49,6 +55,23 @@ class Gallery extends Model
     public function getImageUrlAttribute(): string
     {
         return Media::url($this->image);
+    }
+
+    /**
+     * URL semua foto milik satu kegiatan untuk ditampilkan pada slider
+     * (fallback ke foto sampul bila relasi kosong).
+     *
+     * @return array<int, string>
+     */
+    public function getPhotoUrlsAttribute(): array
+    {
+        $urls = $this->images->map(fn (GalleryImage $image) => $image->image_url)->values()->all();
+
+        if ($urls === [] && filled($this->image)) {
+            $urls = [$this->image_url];
+        }
+
+        return $urls;
     }
 
     public function getYoutubeEmbedUrlAttribute(): ?string
