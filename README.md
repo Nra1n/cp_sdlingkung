@@ -301,17 +301,20 @@ Set satu kali sebagai Sensitive Environment Variables di Vercel:
 Seeder konten memakai data contoh proyek. Seeder admin dilewati di Production jika
 `ADMIN_PASSWORD` belum tersedia; password tidak ditanam ke Git/image.
 
-Sebelum deployment pertama, setelah integrasi Neon tersambung, pull env produksi ke file lokal
-yang diabaikan Git lalu jalankan migration dan seeder:
+Sebelum deployment pertama, salin hanya `DATABASE_URL` Neon dari dashboard Vercel ke file lokal
+`.env.production` yang diabaikan Git. `vercel env pull` tidak dapat mengambil nilai Secret dan
+akan menulis placeholder `[SENSITIVE]`, jadi jangan gunakan hasil pull itu untuk migration.
+Pastikan PHP lokal memiliki ekstensi `pdo_pgsql`, lalu jalankan migration dan seeder:
 
 ```bash
-vercel env pull .env.production --environment=production
 php artisan migrate --force --env=production
 php artisan db:seed --force --env=production
 ```
 
-Jangan commit atau membagikan `.env.production`. Migration dan seeder bersifat idempoten untuk
-data contoh, tetapi jalankan seeder hanya pada database baru yang memang ingin diisi data contoh.
+Pada XAMPP Windows dengan `pdo_pgsql` tersedia tetapi belum aktif, gunakan `php -d extension=pdo_pgsql`
+sebelum `artisan` pada kedua perintah di atas. Jangan commit atau membagikan `.env.production`.
+Migration dan seeder bersifat idempoten untuk data contoh, tetapi jalankan seeder hanya pada
+database baru yang memang ingin diisi data contoh.
 SQLite/file lokal di container Vercel tidak persisten; upload admin saat ini juga tersimpan di
 `public/uploads` dan tidak dijamin bertahan setelah instance/container diganti.
 
