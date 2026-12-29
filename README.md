@@ -280,6 +280,44 @@ kemudian jalankan `cloudflared tunnel --url http://127.0.0.1:8000`. Gunakan HTTP
 yang diberikan tunnel sebagai `APP_URL`, set `SESSION_SECURE_COOKIE=true`, lalu bersihkan
 cache konfigurasi. Jalankan ulang langkah ini bila URL trycloudflare berubah.
 
+### Deploy ke Vercel
+
+Repo ini menggunakan Container Runtime Vercel untuk menjalankan Laravel melalui FrankenPHP,
+bukan sebagai situs statis Vite. `Dockerfile.vercel`, `Caddyfile`, dan `vercel.json` akan
+membangun aset Vite, memasang dependensi PHP, dan meneruskan semua rute ke Laravel.
+Jangan isi **Output Directory** dengan `dist` atau `public`; pilih framework **Container**
+jika Vercel tidak mendeteksinya otomatis.
+
+Atur environment variables di Vercel untuk Production dan Preview:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=<kunci stabil dari php artisan key:generate --show>
+APP_URL=https://<domain-vercel-atau-domain-kustom>
+DB_CONNECTION=mysql
+DB_HOST=<host-database-terkelola>
+DB_PORT=3306
+DB_DATABASE=<nama-database>
+DB_USERNAME=<user-database>
+DB_PASSWORD=<password-database>
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+SESSION_SECURE_COOKIE=true
+LOG_CHANNEL=stderr
+```
+
+Gunakan database MySQL atau PostgreSQL terkelola; filesystem lokal dan SQLite di container
+Vercel tidak persisten. Jalankan `php artisan migrate --force` dari lingkungan tepercaya yang
+terhubung ke database tersebut sebelum deployment pertama. Jangan memasukkan nilai rahasia ke
+Git atau `vercel.json`.
+
+Catatan: upload admin saat ini disimpan di `public/uploads`, yaitu filesystem lokal container.
+Vercel dapat mengganti atau menjalankan beberapa instance container, sehingga upload baru tidak
+dijamin bertahan. Untuk penggunaan produksi, pindahkan media ke object storage persisten sebelum
+mengandalkan upload admin.
+
 ---
 
 ## Lisensi
