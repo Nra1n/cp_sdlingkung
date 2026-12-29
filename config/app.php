@@ -56,6 +56,11 @@ return [
 
     'asset_url' => env('ASSET_URL'),
 
+    'admin_seed' => [
+        'email' => env('ADMIN_EMAIL', 'admin@sdnlingkung.sch.id'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
